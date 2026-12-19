@@ -44,8 +44,7 @@ public static class SoundEffects
         try
         {
             Launch(EnsureSound(cue));
-        }
-        catch
+        }        catch
         {
             // Sound is a nicety; never break the UI.
         }
@@ -56,6 +55,9 @@ public static class SoundEffects
     {
         if (!config.SoundEffects)
             return;
+        var volume = Math.Clamp(config.TypingVolume, 0, 1);
+        if (volume <= 0.01)
+            return;
         var now = DateTime.UtcNow;
         if ((now - _lastTyping).TotalMilliseconds < 90 || _typingPlayer is { HasExited: false })
             return;
@@ -63,7 +65,7 @@ public static class SoundEffects
         try
         {
             _typingPlayer?.Dispose();
-            _typingPlayer = Launch(EnsureSound(SoundCue.Typing, config.TypingSound), preferLowLatency: true);
+            _typingPlayer = Launch(EnsureTypingSound(config, volume), preferLowLatency: true);
         }
         catch
         {
@@ -71,21 +73,27 @@ public static class SoundEffects
         }
     }
 
-    private static string EnsureSound(SoundCue cue, string? variant = null)
+    private static string EnsureTypingSound(Config config, double volume)
+    {
+        var style = string.IsNullOrWhiteSpace(config.TypingSound)
+            ? "clicky"
+            : config.TypingSound.Trim().ToLowerInvariant();
+        var percent = (int)Math.Round(volume * 100);
+        var directory = Path.Combine(ConfigStore.ConfigDir, "sounds");
+        Directory.CreateDirectory(directory);
+        var path = Path.Combine(directory, $"typing-{style}-{percent}.wav");
+        if (!File.Exists(path) || new FileInfo(path).Length < 100)
+            GenerateTyping(path, style, volume);
+        return path;
+    }
+
+    private static string EnsureSound(SoundCue cue)
     {
         var directory = Path.Combine(ConfigStore.ConfigDir, "sounds");
         Directory.CreateDirectory(directory);
-        var suffix = cue == SoundCue.Typing && !string.IsNullOrWhiteSpace(variant)
-            ? "-" + variant.ToLowerInvariant()
-            : "";
-        var path = Path.Combine(directory, cue.ToString().ToLowerInvariant() + suffix + ".wav");
+        var path = Path.Combine(directory, cue.ToString().ToLowerInvariant() + ".wav");
         if (!File.Exists(path) || new FileInfo(path).Length < 100)
-        {
-            if (cue == SoundCue.Typing)
-                GenerateTyping(path, variant ?? "clicky");
-            else
-                Generate(path, cue);
-        }
+            Generate(path, cue);
         return path;
     }
 
@@ -124,11 +132,12 @@ public static class SoundEffects
         WavWriter.Write(path, buffer, SampleRate);
     }
 
-    public static void GenerateTyping(string path, string name)
+    public static void GenerateTyping(string path, string name, double volume = 1.0)
     {
         var profile = TypingProfiles.TryGetValue(name, out var found)
             ? found
             : TypingProfiles["clicky"];
+        var gain = Math.Clamp(volume, 0, 1);
         var samples = new double[(int)(profile.Duration * SampleRate)];
         var noise = new Random(7);
         for (var index = 0; index < samples.Length; index++)
@@ -139,7 +148,7 @@ public static class SoundEffects
             var texture = noise.NextDouble() * 2 - 1;
             samples[index] =
                 (tone * (1 - profile.Noise) + texture * profile.Noise) *
-                envelope * profile.Amplitude;
+                envelope * profile.Amplitude * gain;
         }
         WavWriter.Write(path, samples, SampleRate);
     }

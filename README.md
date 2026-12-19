@@ -300,6 +300,7 @@ Hosts can also be given directly: `alice@192.168.1.50:2222`.
   "autoUpdate": true,
   "soundEffects": true,
   "typingSound": "clicky",
+  "typingVolume": 0.7,
   "voiceEnabled": true,
   "wakeWord": "ScriptGPT",
   "userName": "there",

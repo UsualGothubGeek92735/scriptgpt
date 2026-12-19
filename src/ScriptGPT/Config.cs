@@ -17,6 +17,7 @@ public sealed class Config
     public bool AutoUpdate { get; set; } = true;
     public bool SoundEffects { get; set; } = true;
     public string TypingSound { get; set; } = "clicky";
+    public double TypingVolume { get; set; } = 0.7;
     public string UserName { get; set; } = "there";
     public string WakeWord { get; set; } = "ScriptGPT";
     public string VoiceName { get; set; } = "";

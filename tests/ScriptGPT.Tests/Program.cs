@@ -635,6 +635,32 @@ var tests = new List<(string Name, Action Body)>
         }
         Assert(signatures.Count == SoundEffects.TypingProfileNames.Count, "each style is different");
     }),
+    ("typing volume scales the sound", () =>
+    {
+        int Peak(string path)
+        {
+            var bytes = File.ReadAllBytes(path);
+            var peak = 0;
+            for (var index = 44; index + 1 < bytes.Length; index += 2)
+                peak = Math.Max(peak, Math.Abs(BitConverter.ToInt16(bytes, index)));
+            return peak;
+        }
+
+        var loud = Path.Combine(Path.GetTempPath(), "vol-loud-" + Guid.NewGuid().ToString("N") + ".wav");
+        var quiet = Path.Combine(Path.GetTempPath(), "vol-quiet-" + Guid.NewGuid().ToString("N") + ".wav");
+        try
+        {
+            SoundEffects.GenerateTyping(loud, "clicky", 1.0);
+            SoundEffects.GenerateTyping(quiet, "clicky", 0.25);
+            Assert(Peak(quiet) < Peak(loud), "lower volume is quieter");
+            Assert(Peak(quiet) > 0, "quiet sound is still audible");
+        }
+        finally
+        {
+            if (File.Exists(loud)) File.Delete(loud);
+            if (File.Exists(quiet)) File.Delete(quiet);
+        }
+    }),
     ("ssh tools copy files (manual)", () =>
     {
         if (Environment.GetEnvironmentVariable("SCRIPTGPT_SSH_TEST") != "1")
