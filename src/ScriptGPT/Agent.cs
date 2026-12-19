@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace ScriptGPT;
 
@@ -58,10 +59,11 @@ Check for:
 - missing verification (tests, re-reading the file, checking output)
 - unresolved tool errors: a tool failed and was never fixed or explained
 
-Reply with ONLY one JSON object:
-{"issues": ["concrete problem", ...], "revised_draft": "the improved final answer"}
+Reply with ONLY one JSON object containing:
+- "issues": an array of specific, actionable defects (empty when the draft is correct)
+- "revised_draft": the improved final answer, only when you list issues
 
-If there are no real issues, reply exactly:
+Do not invent problems or repeat an issue that is already fixed. If there are no real issues, reply exactly:
 {"issues": []}
 """;
 
@@ -363,7 +365,20 @@ If there are no real issues, reply exactly:
                 return draft;
             }
 
+            issues = issues
+                .Where(IsActionableIssue)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (issues.Count == 0)
+            {
+                _ui.ReviewClean(round);
+                clean = true;
+                return draft;
+            }
+
             _ui.ReviewIssues(round, issues);
+            var hadNewIssue = issues.Any(issue =>
+                !reported.Contains(issue, StringComparer.OrdinalIgnoreCase));
             foreach (var issue in issues)
             {
                 if (!reported.Contains(issue, StringComparer.OrdinalIgnoreCase))
@@ -374,6 +389,14 @@ If there are no real issues, reply exactly:
                           revisedElement.ValueKind == JsonValueKind.String
                 ? revisedElement.GetString()
                 : null;
+
+            if (!hadNewIssue)
+            {
+                if (!string.IsNullOrWhiteSpace(revised))
+                    draft = NormalizeDraft(revised);
+                _ui.Warn("The reviewer repeated the same issues; stopping the review loop.");
+                break;
+            }
 
             if (!string.IsNullOrWhiteSpace(revised))
             {
@@ -415,8 +438,25 @@ If there are no real issues, reply exactly:
         return draft;
     }
 
-    private static string NormalizeDraft(string raw)
+    private static bool IsActionableIssue(string issue)
     {
+        var text = issue.Trim();
+        if (text.Length < 12)
+            return false;
+        if (Regex.IsMatch(
+                text,
+                @"^(the )?(command|code|script|answer|output|file) (ran|runs|works|worked|is correct|was successful|succeeded)",
+                RegexOptions.IgnoreCase))
+            return false;
+        return text.ToLowerInvariant() switch
+        {
+            "concrete problem" or "problem" or "issue" or "some issue"
+                or "none" or "n/a" or "fix it" or "bug" or "needs work" => false,
+            _ => true,
+        };
+    }
+
+    private static string NormalizeDraft(string raw)    {
         var trimmed = raw.Trim();
         var action = Protocol.ParseAction(trimmed);
         return action?.Final is { } final && !string.IsNullOrWhiteSpace(final)

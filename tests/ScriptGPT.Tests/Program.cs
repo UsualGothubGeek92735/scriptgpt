@@ -64,8 +64,8 @@ var tests = new List<(string Name, Action Body)>
         var llm = new FakeLlm(new[]
         {
             "{\"final\":\"" + draft + "\"}",
-            "{\"issues\":[\"a\"],\"revised_draft\":\"" + draft + " a\"}",
-            "{\"issues\":[\"b\"],\"revised_draft\":\"" + draft + " b\"}",
+            "{\"issues\":[\"the answer is missing the requested detail\"],\"revised_draft\":\"" + draft + " a\"}",
+            "{\"issues\":[\"the answer still has the wrong number\"],\"revised_draft\":\"" + draft + " b\"}",
             "final cleaned answer",
         });
         var agent = new Agent(llm, new ToolRegistry(), new FakeUi(), maxReviewRounds: 2);
@@ -87,6 +87,31 @@ var tests = new List<(string Name, Action Body)>
         Assert(Agent.ModeFor("what is a file?") == "conversation", "general question is conversation");
         Assert(Agent.ModeFor("write a python script") == "coding", "script request is coding");
         Assert(Agent.ModeFor("implement this feature") == "coding", "implementation is coding");
+    }),
+    ("vague review issues are ignored", () =>
+    {
+        var draft = new string('d', 450);
+        var llm = new FakeLlm(new[]
+        {
+            "{\"final\":\"" + draft + "\"}",
+            "{\"issues\":[\"concrete problem\"]}",
+        });
+        var agent = new Agent(llm, new ToolRegistry(), new FakeUi());
+        var result = agent.Run("write code for this");
+        Assert(result == draft, "draft kept");
+        Assert(llm.Calls.Count == 2, "no extra review round");
+    }),
+    ("non-issues are ignored", () =>
+    {
+        var draft = new string('d', 450);
+        var llm = new FakeLlm(new[]
+        {
+            "{\"final\":\"" + draft + "\"}",
+            "{\"issues\":[\"the command ran\"],\"revised_draft\":\"" + draft + " x\"}",
+        });
+        var agent = new Agent(llm, new ToolRegistry(), new FakeUi());
+        var result = agent.Run("write code for this");
+        Assert(result == draft, "draft kept instead of a cosmetic rewrite");
     }),
     ("update check throttle", () =>
     {
