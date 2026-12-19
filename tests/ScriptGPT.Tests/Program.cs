@@ -87,6 +87,31 @@ var tests = new List<(string Name, Action Body)>
         Assert(!Updater.IsCheckDue(now.AddMinutes(-10), now, TimeSpan.FromHours(1)), "recent check is skipped");
         Assert(Updater.IsCheckDue(now.AddHours(-2), now, TimeSpan.FromHours(1)), "old check runs");
     }),
+    ("first run marker", () =>
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "scriptgpt-firstrun-" + Guid.NewGuid().ToString("N"));
+        var previous = Environment.GetEnvironmentVariable("SCRIPTGPT_CONFIG_DIR");
+        Environment.SetEnvironmentVariable("SCRIPTGPT_CONFIG_DIR", directory);
+        try
+        {
+            Assert(!FirstRunSetup.IsComplete, "not complete initially");
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(FirstRunSetup.MarkerPath, "{}");
+            Assert(FirstRunSetup.IsComplete, "complete after marker");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("SCRIPTGPT_CONFIG_DIR", previous);
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
+    }),
+    ("self-test sees working SSH (manual)", () =>
+    {
+        if (Environment.GetEnvironmentVariable("SCRIPTGPT_SSH_TEST") != "1")
+            return;
+        Assert(SelfTest.SshWorks(), "ssh localhost works");
+    }),
     ("environment scan reports the OS", () =>
     {
         var tool = EnvironmentTools.Build(Path.GetTempPath()).First(t => t.Name == "scan_environment");

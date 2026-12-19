@@ -210,6 +210,7 @@ public static class GtkDesktopHost
             gtk_widget_grab_focus(_entry);
             if (Environment.GetEnvironmentVariable("SCRIPTGPT_GTK_DUMP") == "1")
                 g_timeout_add(1500, Fp(OnDump), IntPtr.Zero);
+            FirstRunSetup.SpawnTerminalSetup();
             Preflight();
             gtk_main();
             return true;

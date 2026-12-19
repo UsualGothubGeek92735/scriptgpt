@@ -27,6 +27,7 @@ Usage:
   scriptgpt --desktop               open the desktop app
   scriptgpt "<task>"                run one task
   scriptgpt setup                   check hardware, set up SSH, install/start Ollama, pull the best model
+  scriptgpt first-run               one-time welcome setup (Ollama, model, companion, self-test)
   scriptgpt doctor                  show hardware, model recommendation and dependency status
   scriptgpt models                  list installed Ollama models
   scriptgpt permissions [profile]   show permissions or apply a profile (readonly, safe, standard, full)
@@ -80,7 +81,7 @@ Prompt commands (type them as a task):
 
         var argv = args.ToList();
         string? command = null;
-        if (argv.Count > 0 && argv[0] is "setup" or "doctor" or "models" or "ssh-setup" or "ssh-status" or "browser-install" or "web-debug" or "permissions" or "audit" or "manage" or "launch" or "bg" or "jobs" or "lofi" or "plugins" or "update" or "sound-preview" or "youtube" or "worker" or "install-extension" or "install" or "uninstall" or "voice" or "voice-debug" or "voice-setup" or "voices" or "voice-preview")
+        if (argv.Count > 0 && argv[0] is "setup" or "first-run" or "doctor" or "models" or "ssh-setup" or "ssh-status" or "browser-install" or "web-debug" or "permissions" or "audit" or "manage" or "launch" or "bg" or "jobs" or "lofi" or "plugins" or "update" or "sound-preview" or "youtube" or "worker" or "install-extension" or "install" or "uninstall" or "voice" or "voice-debug" or "voice-setup" or "voices" or "voice-preview")
         {
             command = argv[0];
             argv.RemoveAt(0);
@@ -417,6 +418,8 @@ Prompt commands (type them as a task):
             case "setup":
                 Bootstrap.Setup(config, ui, assumeYes);
                 return 0;
+            case "first-run":
+                return FirstRunSetup.Run(config, ui, assumeYes);
             case "ssh-setup":
                 SshSetup.Run(ui, taskParts.FirstOrDefault(), enableServer: assumeYes);
                 return 0;
