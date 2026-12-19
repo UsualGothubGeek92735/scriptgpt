@@ -114,6 +114,15 @@ var tests = new List<(string Name, Action Body)>
         Assert(Agent.ModeFor("write a python script") == "coding", "script request is coding");
         Assert(Agent.ModeFor("implement this feature") == "coding", "implementation is coding");
     }),
+    ("thinking levels adjust review depth", () =>
+    {
+        Assert(ThinkingLevels.Resolve("high").Name == "high", "resolved");
+        Assert(ThinkingLevels.Resolve("unknown").Name == "normal", "defaults to normal");
+        Assert(ThinkingLevels.AdjustRounds(4, "quick") == 2, "quick reduces rounds");
+        Assert(ThinkingLevels.AdjustRounds(4, "max") == 8, "max increases rounds");
+        Assert(ThinkingLevels.AdjustRounds(0, "quick") == 0, "never negative");
+        Assert(ThinkingLevels.Guidance("normal").Length > 0, "guidance present");
+    }),
     ("vague review issues are ignored", () =>
     {
         var draft = new string('d', 450);

@@ -9,6 +9,7 @@ public sealed class Config
     public int MaxSteps { get; set; } = 0;
     public int MaxReviewRounds { get; set; } = 4;
     public double Temperature { get; set; } = 0.2;
+    public string ThinkingLevel { get; set; } = "normal";
     public bool AutoApprove { get; set; }
     public bool BrowserHeadless { get; set; } = true;
     public bool OpenEditorOnWrite { get; set; } = true;

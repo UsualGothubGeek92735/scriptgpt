@@ -632,11 +632,12 @@ Prompt commands (type them as a task):
             registry,
             ui,
             config.MaxSteps,
-            config.MaxReviewRounds,
+            ThinkingLevels.AdjustRounds(config.MaxReviewRounds, config.ThinkingLevel),
             config.AutoApprove,
             policy: policy,
             audit: audit,
-            projectInstructions: ProjectInstructions.Load(workdir));
+            projectInstructions: ProjectInstructions.Load(workdir),
+            reasoningGuidance: ThinkingLevels.Guidance(config.ThinkingLevel));
         return (llm, agent);
     }
 
@@ -701,11 +702,12 @@ Prompt commands (type them as a task):
                 registry,
                 ui,
                 config.MaxSteps,
-                config.MaxReviewRounds,
+                ThinkingLevels.AdjustRounds(config.MaxReviewRounds, config.ThinkingLevel),
                 job.AssumeYes,
                 policy: policy,
                 audit: new AuditLog(),
-                projectInstructions: ProjectInstructions.Load(job.Workdir));
+                projectInstructions: ProjectInstructions.Load(job.Workdir),
+                reasoningGuidance: ThinkingLevels.Guidance(config.ThinkingLevel));
             var answer = agent.Run(job.Task);
             job.FinalAnswer = answer;
             job.Status = "done";

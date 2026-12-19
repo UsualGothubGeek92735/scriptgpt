@@ -50,11 +50,12 @@ public sealed class DesktopSession
             _registry,
             ui,
             Config.MaxSteps,
-            Config.MaxReviewRounds,
+            ThinkingLevels.AdjustRounds(Config.MaxReviewRounds, Config.ThinkingLevel),
             AssumeYes || Config.AutoApprove,
             policy: policy,
             audit: new AuditLog(),
-            projectInstructions: ProjectInstructions.Load(Workdir));
+            projectInstructions: ProjectInstructions.Load(Workdir),
+            reasoningGuidance: ThinkingLevels.Guidance(Config.ThinkingLevel));
     }
 }
 

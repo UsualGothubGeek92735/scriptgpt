@@ -77,6 +77,7 @@ Do not invent problems or repeat an issue that is already fixed. If there are no
     private readonly PermissionPolicy? _policy;
     private readonly AuditLog? _audit;
     private readonly string? _projectInstructions;
+    private readonly string? _reasoningGuidance;
 
     public Agent(
         ILlm llm,
@@ -88,7 +89,8 @@ Do not invent problems or repeat an issue that is already fixed. If there are no
         int maxObservationChars = 8000,
         PermissionPolicy? policy = null,
         AuditLog? audit = null,
-        string? projectInstructions = null)
+        string? projectInstructions = null,
+        string? reasoningGuidance = null)
     {
         _llm = llm;
         _tools = tools;
@@ -100,6 +102,7 @@ Do not invent problems or repeat an issue that is already fixed. If there are no
         _policy = policy;
         _audit = audit;
         _projectInstructions = projectInstructions;
+        _reasoningGuidance = reasoningGuidance;
     }
 
     public string Run(string task, IReadOnlyList<ChatMessage>? history = null, CancellationToken cancellation = default)
@@ -108,6 +111,8 @@ Do not invent problems or repeat an issue that is already fixed. If there are no
         var mode = ModeFor(task);
         var systemPrompt = SystemPromptTemplate.Replace("{tool_docs}", _tools.Docs());
         systemPrompt += mode == "coding" ? CodingModeRules : ConversationModeRules;
+        if (!string.IsNullOrWhiteSpace(_reasoningGuidance))
+            systemPrompt += "\n\nReasoning level guidance:\n" + _reasoningGuidance;
         if (!string.IsNullOrWhiteSpace(_projectInstructions))
         {
             var instructions = _projectInstructions.Length <= 6000

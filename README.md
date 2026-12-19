@@ -295,6 +295,7 @@ Hosts can also be given directly: `alice@192.168.1.50:2222`.
   "maxSteps": 0,
   "maxReviewRounds": 4,
   "temperature": 0.2,
+  "thinkingLevel": "normal",
   "autoApprove": false,
   "browserHeadless": true,
   "openEditorOnWrite": true,
@@ -315,6 +316,9 @@ Hosts can also be given directly: `alice@192.168.1.50:2222`.
 
 Environment overrides: `OLLAMA_HOST`, `SCRIPTGPT_MODEL`, `SCRIPTGPT_CONFIG_DIR`,
 `SCRIPTGPT_SSH_PASSWORD`.
+
+`thinkingLevel` is `quick`, `normal` (default), `high` or `max`. It adds reasoning guidance to
+the agent and adjusts self-review depth (quick -2 rounds, normal 0, high +2, max +4).
 
 `permissions.json` in the same folder controls what the agent may do. A `SCRIPTGPT.md` or
 `AGENTS.md` file in the working directory is injected into the agent's system prompt as
