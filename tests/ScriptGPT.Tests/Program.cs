@@ -81,6 +81,32 @@ var tests = new List<(string Name, Action Body)>
         Assert(result == "Hello! How can I help?", "answer returned");
         Assert(llm.Calls.Count == 1, "no review call for a trivial reply");
     }),
+    ("zero max steps means unlimited", () =>
+    {
+        var registry = new ToolRegistry();
+        var calls = 0;
+        registry.Add(new Tool(
+            "tick",
+            "Count.",
+            new Dictionary<string, string>(),
+            _ =>
+            {
+                calls++;
+                return "ok";
+            }));
+        var llm = new FakeLlm(new[]
+        {
+            """{"tool":"tick","args":{"n":1}}""",
+            """{"tool":"tick","args":{"n":2}}""",
+            """{"tool":"tick","args":{"n":3}}""",
+            """{"final":"finished"}""",
+            """{"issues":[]}""",
+        });
+        var agent = new Agent(llm, registry, new FakeUi(), maxSteps: 0);
+        var result = agent.Run("write code for this");
+        Assert(result == "finished", "finished without a step cap");
+        Assert(calls == 3, "all steps ran");
+    }),
     ("conversation and coding modes", () =>
     {
         Assert(Agent.ModeFor("tell me a joke") == "conversation", "chat is conversation");

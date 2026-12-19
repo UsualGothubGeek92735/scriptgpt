@@ -82,7 +82,7 @@ Do not invent problems or repeat an issue that is already fixed. If there are no
         ILlm llm,
         ToolRegistry tools,
         IAgentUi ui,
-        int maxSteps = 40,
+        int maxSteps = 0,
         int maxReviewRounds = 3,
         bool autoApprove = false,
         int maxObservationChars = 8000,
@@ -149,7 +149,7 @@ Do not invent problems or repeat an issue that is already fixed. If there are no
             }
         }
 
-        for (var step = 1; step <= _maxSteps; step++)
+        for (var step = 1; _maxSteps <= 0 || step <= _maxSteps; step++)
         {
             cancellation.ThrowIfCancellationRequested();
             var raw = _ui.Status($"Thinking (step {step}/{_maxSteps})...", () =>
@@ -295,7 +295,9 @@ Do not invent problems or repeat an issue that is already fixed. If there are no
             }
         }
 
-        return $"I stopped after {_maxSteps} steps without finishing. The task may need to be split into smaller pieces.";
+        return _maxSteps > 0
+            ? $"I stopped after {_maxSteps} steps without finishing. The task may need to be split into smaller pieces."
+            : "I stopped without finishing.";
     }
 
     private string Execute(string name, System.Text.Json.JsonElement args)

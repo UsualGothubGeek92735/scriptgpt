@@ -6,7 +6,7 @@ public sealed class Config
 {
     public string Model { get; set; } = "qwen2.5-coder:7b";
     public string OllamaUrl { get; set; } = "http://localhost:11434";
-    public int MaxSteps { get; set; } = 40;
+    public int MaxSteps { get; set; } = 0;
     public int MaxReviewRounds { get; set; } = 4;
     public double Temperature { get; set; } = 0.2;
     public bool AutoApprove { get; set; }

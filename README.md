@@ -292,7 +292,7 @@ Hosts can also be given directly: `alice@192.168.1.50:2222`.
 {
   "model": "qwen2.5-coder:7b",
   "ollamaUrl": "http://localhost:11434",
-  "maxSteps": 40,
+  "maxSteps": 0,
   "maxReviewRounds": 4,
   "temperature": 0.2,
   "autoApprove": false,

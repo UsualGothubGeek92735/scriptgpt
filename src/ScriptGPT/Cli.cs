@@ -46,7 +46,7 @@ Options:
   -m, --model <name>               Ollama model to use
   --ollama-url <url>               Ollama server URL (default http://localhost:11434)
   -y, --yes                        auto-approve prompts and dangerous tools
-  --max-steps <n>                  maximum agent steps per task
+  --max-steps <n>                  maximum agent steps per task (0 = unlimited)
   --max-review-rounds <n>          maximum self-review passes before replying
   --workdir <path>                 working directory for file and shell tools
   --headful                        show the automation browser window
@@ -126,7 +126,7 @@ Prompt commands (type them as a task):
                 case "--max-steps":
                     if (i + 1 >= argv.Count || !int.TryParse(argv[++i], out var maxSteps))
                         return Usage("--max-steps needs a number");
-                    config.MaxSteps = Math.Max(1, maxSteps);
+                    config.MaxSteps = Math.Max(0, maxSteps);
                     break;
                 case "--max-review-rounds":
                     if (i + 1 >= argv.Count || !int.TryParse(argv[++i], out var rounds))
