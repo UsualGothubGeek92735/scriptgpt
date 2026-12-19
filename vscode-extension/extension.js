@@ -251,7 +251,8 @@ function runTask(task) {
         return;
     }
     const autoApprove = vscode.workspace.getConfiguration('scriptgpt').get('autoApprove');
-    const args = ['--workdir', workdir(), ...modelArgs()];
+    const rounds = vscode.workspace.getConfiguration('scriptgpt').get('reviewRounds') || 6;
+    const args = ['--workdir', workdir(), '--max-review-rounds', String(rounds), ...modelArgs()];
     if (autoApprove) {
         args.push('--yes');
     }
@@ -453,6 +454,13 @@ function chatHtml(webview) {
     color: var(--vscode-button-secondaryForeground);
   }
   button:disabled { opacity: .5; cursor: default; }
+  #log::after {
+    content: '▍';
+    color: var(--vscode-focusBorder);
+    animation: blink 1s steps(1) infinite;
+  }
+  body:not(.running) #log::after { content: ''; }
+  @keyframes blink { 50% { opacity: 0; } }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip {
     font-size: 11px; padding: 3px 9px; border-radius: 999px;
@@ -492,6 +500,7 @@ function chatHtml(webview) {
       running = value;
       send.disabled = value;
       stop.disabled = !value;
+      document.body.classList.toggle('running', value);
     }
 
     function submit() {

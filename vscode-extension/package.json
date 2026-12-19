@@ -120,6 +120,11 @@
           "type": "string",
           "default": "",
           "description": "Ollama model to pass with --model. Empty uses ScriptGPT's saved model. Use 'ScriptGPT: Select Model' to pick one."
+        },
+        "scriptgpt.reviewRounds": {
+          "type": "number",
+          "default": 6,
+          "description": "Self-review rounds for tasks started from VS Code. Higher values keep fixing mistakes longer."
         }
       }
     }

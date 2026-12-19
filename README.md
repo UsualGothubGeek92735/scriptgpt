@@ -243,6 +243,8 @@ agent engine as the terminal app.
 | `screen_info`, `screen_move`, `screen_click`, `screen_type`, `screen_key` | Inspect and control the desktop pointer/keyboard (X11) |
 | `youtube_watch` | Read a YouTube video's metadata and English transcript |
 | `game_start`, `game_move` | Play tic-tac-toe or 2048 with the agent |
+| `github_status`, `github_repo`, `github_issues`, `github_prs`, `github_search_repos` | Read GitHub through the signed-in `gh` CLI |
+| `github_create_issue`, `github_create_pr` | Write to GitHub (asks for approval) |
 
 ## SSH setup
 
@@ -367,6 +369,20 @@ A complete cross-platform example is in `plugins/hello` (see
 `plugins/README.md`). Enabled plugin tools join the agent's tool set; tools marked
 `"dangerous": true` (the default) still require approval. Only enable plugins you trust -
 they run with your user permissions.
+
+## GitHub access
+
+If the GitHub CLI (`gh`) is signed in, the agent can read repositories, issues and pull
+requests, search repositories, and create issues or pull requests when you ask. Writes still
+require approval, and Offline mode blocks every GitHub tool.
+
+```bash
+scriptgpt github              # who is signed in
+scriptgpt github repo owner/name
+scriptgpt github issues owner/name
+scriptgpt github prs owner/name
+scriptgpt github search "local ai"
+```
 
 ## YouTube and games
 

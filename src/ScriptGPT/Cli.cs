@@ -19,6 +19,7 @@ Usage:
   scriptgpt update                 check for and install the newest release
   scriptgpt sound-preview [typing <style>|assistant|user]  play a UI sound
   scriptgpt youtube <url or search>  read a YouTube video's info and transcript
+  scriptgpt github [status|repo <name>|issues <repo>|prs <repo>|search <query>]  use signed-in GitHub
   scriptgpt voice                   voice chat (say the wake word to start a new chat)
   scriptgpt voice-debug             show microphone and speech tool status
   scriptgpt voice-setup             install microphone and speech tools for this OS
@@ -81,7 +82,7 @@ Prompt commands (type them as a task):
 
         var argv = args.ToList();
         string? command = null;
-        if (argv.Count > 0 && argv[0] is "setup" or "first-run" or "doctor" or "models" or "ssh-setup" or "ssh-status" or "browser-install" or "web-debug" or "permissions" or "audit" or "manage" or "launch" or "bg" or "jobs" or "lofi" or "plugins" or "update" or "sound-preview" or "youtube" or "worker" or "install-extension" or "install" or "uninstall" or "voice" or "voice-debug" or "voice-setup" or "voices" or "voice-preview")
+        if (argv.Count > 0 && argv[0] is "setup" or "first-run" or "doctor" or "models" or "ssh-setup" or "ssh-status" or "browser-install" or "web-debug" or "permissions" or "audit" or "manage" or "launch" or "bg" or "jobs" or "lofi" or "plugins" or "update" or "sound-preview" or "youtube" or "github" or "worker" or "install-extension" or "install" or "uninstall" or "voice" or "voice-debug" or "voice-setup" or "voices" or "voice-preview")
         {
             command = argv[0];
             argv.RemoveAt(0);
@@ -325,6 +326,42 @@ Prompt commands (type them as a task):
                 else
                     ui.Info(result.Message);
                 return result.Checked ? 0 : 1;
+            }
+            case "github":
+            {
+                var tools = GitHubTools.Build().ToDictionary(tool => tool.Name);
+                var action = taskParts.FirstOrDefault()?.ToLowerInvariant() ?? "status";
+                var rest = taskParts.Skip(1).ToList();
+                var arguments = new Dictionary<string, object?>();
+                string toolName;
+                switch (action)
+                {
+                    case "status":
+                        toolName = "github_status";
+                        break;
+                    case "repo":
+                        toolName = "github_repo";
+                        arguments["repo"] = rest.FirstOrDefault() ?? "";
+                        break;
+                    case "issues":
+                        toolName = "github_issues";
+                        arguments["repo"] = rest.FirstOrDefault() ?? "";
+                        break;
+                    case "prs":
+                        toolName = "github_prs";
+                        arguments["repo"] = rest.FirstOrDefault() ?? "";
+                        break;
+                    case "search":
+                        toolName = "github_search_repos";
+                        arguments["query"] = string.Join(" ", rest);
+                        break;
+                    default:
+                        ui.Error("Usage: scriptgpt github [status|repo <name>|issues <repo>|prs <repo>|search <query>]");
+                        return 2;
+                }
+                using var document = JsonDocument.Parse(JsonSerializer.Serialize(arguments));
+                ui.Info(tools[toolName].Run(new ToolArgs(document.RootElement.Clone())));
+                return 0;
             }
             case "youtube":
             {

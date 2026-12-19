@@ -29,6 +29,8 @@ public static class ToolSetup
             registry.Add(tool);
         foreach (var tool in GameTools.Build())
             registry.Add(tool);
+        foreach (var tool in GitHubTools.Build())
+            registry.Add(tool);
         foreach (var tool in Plugins.LoadEnabled())
         {
             if (registry.Get(tool.Name) is not null)

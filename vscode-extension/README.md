@@ -26,6 +26,8 @@ local AI coding agent powered by Ollama.
 | `scriptgpt.executable` | `scriptgpt` | ScriptGPT executable or full path |
 | `scriptgpt.autoApprove` | `false` | Pass `--yes` (auto-approves risky actions) |
 | `scriptgpt.workdir` | first workspace folder | Working directory for tasks |
+| `scriptgpt.model` | `""` | Model passed with `--model` (use Select Model) |
+| `scriptgpt.reviewRounds` | `6` | Self-review rounds for tasks started from VS Code |
 
 ## Commands
 

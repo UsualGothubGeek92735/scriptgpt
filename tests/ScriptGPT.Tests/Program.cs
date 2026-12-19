@@ -112,6 +112,14 @@ var tests = new List<(string Name, Action Body)>
             return;
         Assert(SelfTest.SshWorks(), "ssh localhost works");
     }),
+    ("github tools see the signed-in account (manual)", () =>
+    {
+        if (Environment.GetEnvironmentVariable("SCRIPTGPT_GITHUB_TEST") != "1")
+            return;
+        var tool = GitHubTools.Build().First(t => t.Name == "github_status");
+        var output = tool.Run(new ToolArgs(Json(new { })));
+        Assert(output.Contains("login:", StringComparison.OrdinalIgnoreCase), "login line present");
+    }),
     ("environment scan reports the OS", () =>
     {
         var tool = EnvironmentTools.Build(Path.GetTempPath()).First(t => t.Name == "scan_environment");
@@ -330,6 +338,8 @@ var tests = new List<(string Name, Action Body)>
         Assert(policy.Evaluate(browser, Json(new { url = "https://example.com" })).Decision == PermissionDecision.Deny, "browser blocked");
         var installer = EnvironmentTools.Build(Path.GetTempPath()).First(t => t.Name == "install_tool");
         Assert(policy.Evaluate(installer, Json(new { tool = "git" })).Decision == PermissionDecision.Deny, "installer blocked");
+        var github = GitHubTools.Build().First(t => t.Name == "github_status");
+        Assert(policy.Evaluate(github, Json(new { })).Decision == PermissionDecision.Deny, "github blocked offline");
         var shell = ShellTools.Build(Path.GetTempPath()).First();
         Assert(policy.Evaluate(shell, Json(new { command = "echo hi" })).Decision == PermissionDecision.Allow, "local shell still works");
     }),

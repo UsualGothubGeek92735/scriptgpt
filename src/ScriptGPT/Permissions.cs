@@ -159,6 +159,7 @@ public sealed class PermissionPolicy
     {
         "read_file", "list_dir", "search_files", "web_search", "web_fetch",
         "browser_snapshot", "serial_list", "ssh_status", "app_status", "screen_info",
+        "github_status", "github_repo", "github_issues", "github_prs", "github_search_repos",
     };
 
     private readonly string _workdir;
@@ -194,7 +195,7 @@ public sealed class PermissionPolicy
 
         if (Permissions.OfflineMode)
         {
-            if (category is "web" or "browser")
+            if (category is "web" or "browser" or "github")
                 return PermissionResult.Deny("offline mode blocks network tools");
             if (name == "install_tool")
                 return PermissionResult.Deny("offline mode blocks software installation");
@@ -293,6 +294,8 @@ public sealed class PermissionPolicy
             return "browser";
         if (toolName.StartsWith("serial_", StringComparison.Ordinal))
             return "hardware";
+        if (toolName.StartsWith("github_", StringComparison.Ordinal))
+            return "github";
         if (toolName is "web_search" or "web_fetch")
             return "web";
         if (toolName == "run_shell")
