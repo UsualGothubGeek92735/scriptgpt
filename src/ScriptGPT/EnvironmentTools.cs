@@ -23,6 +23,7 @@ public static class EnvironmentTools
     private static readonly Probe[] Probes =
     {
         new("dotnet", "dotnet", new[] { "--version" }),
+        new("ollama", "ollama", new[] { "--version" }),
         new("python3", "python3", new[] { "--version" }),
         new("pip3", "pip3", new[] { "--version" }),
         new("node", "node", new[] { "--version" }),
@@ -158,9 +159,11 @@ public static class EnvironmentTools
             });
 
         var text = new StringBuilder();
+        text.AppendLine($"ScriptGPT: {Updater.CurrentVersion().ToString(3)}");
         text.AppendLine($"OS: {RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})");
         text.AppendLine($"CPU cores: {Environment.ProcessorCount}");
         text.AppendLine($"Working directory: {workdir}");
+        text.AppendLine($"Configured model: {ConfigStore.Load().Model}");
         text.AppendLine($"Shell: {Environment.GetEnvironmentVariable("SHELL") ?? Environment.GetEnvironmentVariable("COMSPEC") ?? "unknown"}");
         text.AppendLine();
         text.AppendLine("Development tools:");

@@ -132,6 +132,8 @@ var tests = new List<(string Name, Action Body)>
         var tool = EnvironmentTools.Build(Path.GetTempPath()).First(t => t.Name == "scan_environment");
         var output = tool.Run(new ToolArgs(Json(new { })));
         Assert(output.Contains("OS:"), "os line present");
+        Assert(output.Contains("ScriptGPT:"), "own version present");
+        Assert(output.Contains("ollama:"), "ollama probe present");
         Assert(output.Contains("Package managers:"), "package manager section present");
     }),
     ("shell selection runs commands", () =>
