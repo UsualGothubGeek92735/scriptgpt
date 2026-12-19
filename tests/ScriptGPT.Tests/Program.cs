@@ -69,7 +69,7 @@ var tests = new List<(string Name, Action Body)>
             "final cleaned answer",
         });
         var agent = new Agent(llm, new ToolRegistry(), new FakeUi(), maxReviewRounds: 2);
-        var result = agent.Run("task");
+        var result = agent.Run("implement this in code");
         Assert(result.StartsWith("final cleaned answer"), "final cleanup runs after the cap");
         Assert(result.Contains("self-review did not fully pass"), "unverified answer is labelled");
     }),
@@ -80,6 +80,13 @@ var tests = new List<(string Name, Action Body)>
         var result = agent.Run("hi");
         Assert(result == "Hello! How can I help?", "answer returned");
         Assert(llm.Calls.Count == 1, "no review call for a trivial reply");
+    }),
+    ("conversation and coding modes", () =>
+    {
+        Assert(Agent.ModeFor("tell me a joke") == "conversation", "chat is conversation");
+        Assert(Agent.ModeFor("what is a file?") == "conversation", "general question is conversation");
+        Assert(Agent.ModeFor("write a python script") == "coding", "script request is coding");
+        Assert(Agent.ModeFor("implement this feature") == "coding", "implementation is coding");
     }),
     ("update check throttle", () =>
     {

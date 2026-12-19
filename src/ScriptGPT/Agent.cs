@@ -103,7 +103,9 @@ If there are no real issues, reply exactly:
     public string Run(string task, IReadOnlyList<ChatMessage>? history = null, CancellationToken cancellation = default)
     {
         task = SlashCommands.Expand(task);
+        var mode = ModeFor(task);
         var systemPrompt = SystemPromptTemplate.Replace("{tool_docs}", _tools.Docs());
+        systemPrompt += mode == "coding" ? CodingModeRules : ConversationModeRules;
         if (!string.IsNullOrWhiteSpace(_projectInstructions))
         {
             var instructions = _projectInstructions.Length <= 6000
@@ -127,7 +129,7 @@ If there are no real issues, reply exactly:
         var recentCalls = new List<string>();
         var successfulTools = new HashSet<string>(StringComparer.Ordinal);
 
-        if (LooksLikeCodingTask(task) && _tools.Get("scan_environment") is not null)
+        if (mode == "coding" && _tools.Get("scan_environment") is not null)
         {
             try
             {
@@ -191,6 +193,8 @@ If there are no real issues, reply exactly:
                         "Actually do the work with the appropriate tool(s), verify the result, and then give the final answer."));
                     continue;
                 }
+                if (mode == "conversation" && toolCalls == 0)
+                    return action.Final;
                 if (toolCalls == 0 && action.Final.Length < 400)
                     return action.Final;
                 return Review(task, messages, action.Final, successfulTools, cancellation);
@@ -444,12 +448,35 @@ If there are no real issues, reply exactly:
 
     private static readonly string[] CodingHints =
     {
-        "code", "script", "program", "build", "compile", "run ", "test", "debug", "fix",
-        "implement", "python", "javascript", "typescript", "c#", "csharp", "java", "rust",
-        "golang", "node", "function", "class ", "api", "app", "install", "package", "website",
-        "sql", "html", "css", "file", "refactor", "patch",
+        "code", "script", "program", "compile", "debug", "function", "class ", "api",
+        "refactor", "patch", "repository", "git ", "commit", "unit test", "test suite",
+        "python", "javascript", "typescript", "c#", "csharp", "java", "rust", "golang",
+        "node", "sql", "html", "css", "bug", "stack trace", "implement", "pull request",
+        "fix the code",
     };
 
-    private static bool LooksLikeCodingTask(string task) =>
+    public static bool LooksLikeCodingTask(string task) =>
         CodingHints.Any(hint => task.Contains(hint, StringComparison.OrdinalIgnoreCase));
+
+    public static string ModeFor(string task) =>
+        LooksLikeCodingTask(task) ? "coding" : "conversation";
+
+    private const string ConversationModeRules = """
+
+
+        Conversation mode:
+        The user is not asking for code. Behave like a normal AI chatbot: answer directly, explain,
+        brainstorm or ask a clarifying question. You still have access to the computer through the
+        tools - use one only when the user asks you to do something on the system or when it
+        genuinely helps. Do not propose a coding workflow, dump code, or claim you changed anything
+        unless you actually did.
+        """;
+
+    private const string CodingModeRules = """
+
+
+        Coding mode:
+        Follow the coding rules above. Inspect the environment and files, make the change with
+        tools, and verify the result before answering.
+        """;
 }
