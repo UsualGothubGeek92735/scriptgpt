@@ -131,6 +131,9 @@ public sealed class OllamaClient : ILlm
                     continue;
                 builder.Append(chunk);
                 onChunk(chunk);
+                if (doc.RootElement.TryGetProperty("done", out var done) &&
+                    done.ValueKind == JsonValueKind.True)
+                    break;
             }
             if (builder.Length == 0)
                 throw new LlmException("Ollama returned an empty message.");
