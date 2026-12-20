@@ -228,7 +228,8 @@ public static class GtkDesktopHost
         var permissions = PermissionsStore.Load();
         _window = gtk_window_new(0);
         gtk_window_set_title(_window, "ScriptGPT");
-        gtk_window_set_default_size(_window, 1220, 780);
+        var screen = gdk_screen_get_default();
+        gtk_window_set_default_size(_window, gdk_screen_get_width(screen), gdk_screen_get_height(screen));
         gtk_window_set_icon_name(_window, "scriptgpt");
         gtk_window_set_position(_window, 1);
         g_signal_connect_data(_window, "destroy", Fp(OnDestroy), IntPtr.Zero, IntPtr.Zero, 0);
@@ -2321,6 +2322,8 @@ entry { background-color: #0f1217; border: 1px solid #404b59; box-shadow: none; 
     [DllImport(Gtk)] private static extern void gtk_widget_set_margin_bottom(IntPtr widget, int margin);
 
     [DllImport(Gdk)] private static extern IntPtr gdk_screen_get_default();
+    [DllImport(Gdk)] private static extern int gdk_screen_get_width(IntPtr screen);
+    [DllImport(Gdk)] private static extern int gdk_screen_get_height(IntPtr screen);
 
     [DllImport(GObject, CharSet = CharSet.Ansi)]
     private static extern ulong g_signal_connect_data(
